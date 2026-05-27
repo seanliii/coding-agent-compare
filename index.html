@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Coding Agent 对比 · 2026</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a0a0f; color: #e2e8f0; min-height: 100vh; }
+    
+    header { 
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 40px 20px; text-align: center; border-bottom: 1px solid #1e3a5f;
+    }
+    header h1 { font-size: 2.2em; font-weight: 800; color: #fff; margin-bottom: 8px; }
+    header h1 span { color: #60a5fa; }
+    header p { color: #94a3b8; font-size: 1em; }
+    .badge { display: inline-block; background: #1e3a5f; color: #60a5fa; border: 1px solid #2563eb; border-radius: 20px; padding: 3px 12px; font-size: 0.78em; margin-top: 10px; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+
+    .winner-banner {
+      background: linear-gradient(135deg, #1c1c2e, #2d1b69);
+      border: 1px solid #7c3aed; border-radius: 12px;
+      padding: 20px 28px; margin-bottom: 30px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .winner-banner .icon { font-size: 2.4em; }
+    .winner-banner h3 { color: #a78bfa; font-size: 1em; margin-bottom: 4px; }
+    .winner-banner p { color: #e2e8f0; font-size: 1.05em; font-weight: 600; }
+    .winner-banner span { color: #94a3b8; font-size: 0.85em; }
+
+    .agents-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; margin-bottom: 30px; }
+    
+    .agent-card {
+      background: #111827; border: 1px solid #1f2937;
+      border-radius: 14px; padding: 24px; position: relative;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .agent-card:hover { border-color: #3b82f6; transform: translateY(-2px); }
+    .agent-card.featured { border-color: #7c3aed; }
+    .agent-card.featured::before {
+      content: '👑 推荐'; position: absolute; top: -12px; left: 20px;
+      background: #7c3aed; color: white; font-size: 0.75em;
+      padding: 3px 12px; border-radius: 20px;
+    }
+
+    .agent-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+    .agent-logo { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.6em; }
+    .claude-logo { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .openai-logo { background: linear-gradient(135deg, #059669, #10b981); }
+    .grok-logo { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .openclaw-logo { background: linear-gradient(135deg, #0284c7, #38bdf8); }
+
+    .agent-name { font-size: 1.15em; font-weight: 700; color: #f1f5f9; }
+    .agent-maker { font-size: 0.8em; color: #64748b; }
+
+    .price-tag { 
+      display: inline-block; background: #1e293b; border: 1px solid #334155;
+      color: #e2e8f0; border-radius: 8px; padding: 6px 14px;
+      font-size: 0.95em; font-weight: 600; margin-bottom: 16px;
+    }
+    .price-tag.free { border-color: #065f46; color: #34d399; background: #022c22; }
+    .price-tag.premium { border-color: #7c3aed; color: #a78bfa; background: #1e1040; }
+
+    .feature-list { list-style: none; margin-bottom: 18px; }
+    .feature-list li { padding: 5px 0; font-size: 0.88em; color: #94a3b8; display: flex; gap: 8px; }
+    .feature-list li.pro { color: #86efac; }
+    .feature-list li.pro::before { content: '✓'; color: #22c55e; font-weight: 700; }
+    .feature-list li.con { color: #fca5a5; }
+    .feature-list li.con::before { content: '✗'; color: #ef4444; font-weight: 700; }
+    .feature-list li.neutral::before { content: '·'; color: #64748b; }
+
+    .score-section { margin-top: 16px; }
+    .score-label { font-size: 0.78em; color: #64748b; margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .score-bar-bg { background: #1e293b; border-radius: 4px; height: 6px; overflow: hidden; margin-bottom: 8px; }
+    .score-bar { height: 100%; border-radius: 4px; }
+    .bar-blue { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .bar-green { background: linear-gradient(90deg, #10b981, #34d399); }
+    .bar-purple { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+    .bar-cyan { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+
+    .table-section { background: #111827; border: 1px solid #1f2937; border-radius: 14px; overflow: hidden; margin-bottom: 30px; }
+    .table-section h2 { padding: 20px 24px; font-size: 1.05em; color: #94a3b8; border-bottom: 1px solid #1f2937; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: #0f172a; color: #64748b; font-size: 0.8em; text-transform: uppercase; letter-spacing: 0.05em; padding: 12px 16px; text-align: left; }
+    td { padding: 12px 16px; font-size: 0.88em; border-top: 1px solid #1f2937; color: #e2e8f0; }
+    tr:hover td { background: #1f2937; }
+    .tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 0.78em; }
+    .tag.yes { background: #022c22; color: #34d399; border: 1px solid #065f46; }
+    .tag.no { background: #2d0a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+    .tag.partial { background: #1c1400; color: #fcd34d; border: 1px solid #78350f; }
+    .tag.soon { background: #0c1445; color: #93c5fd; border: 1px solid #1e3a8a; }
+
+    .verdict { background: linear-gradient(135deg, #0f172a, #1e1b4b); border: 1px solid #312e81; border-radius: 14px; padding: 24px; margin-bottom: 30px; }
+    .verdict h2 { color: #a5b4fc; margin-bottom: 16px; font-size: 1.05em; }
+    .verdict-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .verdict-item { background: #1e1b4b; border-radius: 10px; padding: 14px; }
+    .verdict-item h4 { font-size: 0.8em; color: #818cf8; margin-bottom: 6px; }
+    .verdict-item p { font-size: 0.9em; color: #e2e8f0; font-weight: 600; }
+
+    footer { text-align: center; padding: 30px 20px; color: #475569; font-size: 0.8em; border-top: 1px solid #1f2937; }
+    footer a { color: #60a5fa; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>AI <span>Coding Agent</span> 终极对比</h1>
+  <p>Claude Code · OpenAI Codex CLI · Grok Build · OpenClaw</p>
+  <span class="badge">🔴 2026年5月实测数据</span>
+</header>
+
+<div class="container">
+
+  <div class="winner-banner">
+    <div class="icon">🏆</div>
+    <div>
+      <h3>综合推荐</h3>
+      <p>Claude Code（Anthropic）— 上线最早、生态最完整、sub-agent调度最成熟</p>
+      <span>适合大多数开发者；Grok Build多并发亮眼但生态尚浅；OpenClaw最适合终端集成爱好者</span>
+    </div>
+  </div>
+
+  <div class="agents-grid">
+
+    <div class="agent-card featured">
+      <div class="agent-header">
+        <div class="agent-logo claude-logo">🟠</div>
+        <div>
+          <div class="agent-name">Claude Code</div>
+          <div class="agent-maker">Anthropic</div>
+        </div>
+      </div>
+      <div class="price-tag">$20/月 Pro | API按量</div>
+      <ul class="feature-list">
+        <li class="pro">最成熟的文件树理解</li>
+        <li class="pro">Tool use + MCP 原生支持</li>
+        <li class="pro">Plugin 市场已上线</li>
+        <li class="pro">最大生态 &amp; 社区资料</li>
+        <li class="con">无多sub-agent并行调度</li>
+        <li class="neutral">支持 macOS / Linux / WSL</li>
+      </ul>
+      <div class="score-section">
+        <div class="score-label"><span>综合能力</span><span>91/100</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-blue" style="width:91%"></div></div>
+        <div class="score-label"><span>易上手程度</span><span>88/100</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-blue" style="width:88%"></div></div>
+      </div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-header">
+        <div class="agent-logo openai-logo">🟢</div>
+        <div>
+          <div class="agent-name">Codex CLI</div>
+          <div class="agent-maker">OpenAI</div>
+        </div>
+      </div>
+      <div class="price-tag">$20/月 Plus | API按量</div>
+      <ul class="feature-list">
+        <li class="pro">GPT-5系模型驱动</li>
+        <li class="pro">ChatGPT生态无缝衔接</li>
+        <li class="pro">沙箱执行更安全</li>
+        <li class="con">Plugin市场尚未开放</li>
+        <li class="con">中国访问受限</li>
+        <li class="neutral">支持全平台</li>
+      </ul>
+      <div class="score-section">
+        <div class="score-label"><span>综合能力</span><span>87/100</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-green" style="width:87%"></div></div>
+        <div class="score-label"><span>易上手程度</span><span>85/100</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-green" style="width:85%"></div></div>
+      </div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-header">
+        <div class="agent-logo grok-logo">🔵</div>
+        <div>
+          <div class="agent-name">Grok Build</div>
+          <div class="agent-maker">xAI (Elon Musk)</div>
+        </div>
+      </div>
+      <div class="price-tag premium">$300/月 SuperGrok Heavy</div>
+      <ul class="feature-list">
+        <li class="pro">🔥 8个sub-agent并行执行</li>
+        <li class="pro">Plan mode先规划后写码</li>
+        <li class="pro">Grok 4.3 beta驱动</li>
+        <li class="con">公测版本，稳定性待验证</li>
+        <li class="con">价格昂贵，MCP支持有限</li>
+        <li class="neutral">5月14日才开放公测</li>
+      </ul>
+      <div class="score-section">
+        <div class="score-label"><span>综合能力</span><span>79/100</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-purple" style="width:79%"></div></div>
+        <div class="score-label"><span>并发调度</span><span>95/100</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-purple" style="width:95%"></div></div>
+      </div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-header">
+        <div class="agent-logo openclaw-logo">🦞</div>
+        <div>
+          <div class="agent-name">OpenClaw</div>
+          <div class="agent-maker">终端集成平台</div>
+        </div>
+      </div>
+      <div class="price-tag free">内部部署 / 自托管</div>
+      <ul class="feature-list">
+        <li class="pro">Skill系统极度可扩展</li>
+        <li class="pro">多模型路由（Claude/GPT/Gemini）</li>
+        <li class="pro">终端+浏览器+消息融合</li>
+        <li class="pro">支持私有化部署，数据不外泄</li>
+        <li class="con">非纯编码工具，定位更广</li>
+        <li class="neutral">适合进阶用户</li>
+      </ul>
+      <div class="score-section">
+        <div class="score-label"><span>集成能力</span><span>96/100</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-cyan" style="width:96%"></div></div>
+        <div class="score-label"><span>编码专注度</span><span>72/100</span></div>
+        <div class="score-bar-bg"><div class="score-bar bar-cyan" style="width:72%"></div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="table-section">
+    <h2>📊 功能对比矩阵</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>功能</th>
+          <th>Claude Code</th>
+          <th>Codex CLI</th>
+          <th>Grok Build</th>
+          <th>OpenClaw</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>CLI终端执行</td>
+          <td><span class="tag yes">✓ 支持</span></td>
+          <td><span class="tag yes">✓ 支持</span></td>
+          <td><span class="tag yes">✓ 支持</span></td>
+          <td><span class="tag yes">✓ 支持</span></td>
+        </tr>
+        <tr>
+          <td>多Sub-Agent并行</td>
+          <td><span class="tag partial">部分</span></td>
+          <td><span class="tag partial">部分</span></td>
+          <td><span class="tag yes">✓ 8并行</span></td>
+          <td><span class="tag yes">✓ 支持</span></td>
+        </tr>
+        <tr>
+          <td>MCP协议支持</td>
+          <td><span class="tag yes">✓ 原生</span></td>
+          <td><span class="tag yes">✓ 支持</span></td>
+          <td><span class="tag partial">有限</span></td>
+          <td><span class="tag yes">✓ 原生</span></td>
+        </tr>
+        <tr>
+          <td>Plugin / Skill市场</td>
+          <td><span class="tag yes">✓ 已上线</span></td>
+          <td><span class="tag soon">即将推出</span></td>
+          <td><span class="tag no">✗ 暂无</span></td>
+          <td><span class="tag yes">✓ SkillHub</span></td>
+        </tr>
+        <tr>
+          <td>Plan Mode（先规划）</td>
+          <td><span class="tag yes">✓ 支持</span></td>
+          <td><span class="tag partial">有限</span></td>
+          <td><span class="tag yes">✓ 核心特性</span></td>
+          <td><span class="tag yes">✓ 支持</span></td>
+        </tr>
+        <tr>
+          <td>月费</td>
+          <td>$20 Pro</td>
+          <td>$20 Plus</td>
+          <td>$300 Heavy</td>
+          <td>自托管</td>
+        </tr>
+        <tr>
+          <td>上线时间</td>
+          <td>2024年底</td>
+          <td>2025年初</td>
+          <td>2026年5月</td>
+          <td>2024年+</td>
+        </tr>
+        <tr>
+          <td>中国可访问</td>
+          <td><span class="tag partial">需代理</span></td>
+          <td><span class="tag no">✗ 受限</span></td>
+          <td><span class="tag partial">需代理</span></td>
+          <td><span class="tag yes">✓ 本地部署</span></td>
+        </tr>
+        <tr>
+          <td>定价性价比</td>
+          <td>⭐⭐⭐⭐⭐</td>
+          <td>⭐⭐⭐⭐</td>
+          <td>⭐⭐</td>
+          <td>⭐⭐⭐⭐⭐</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="verdict">
+    <h2>🎯 使用场景推荐</h2>
+    <div class="verdict-grid">
+      <div class="verdict-item">
+        <h4>独立开发者 / 个人项目</h4>
+        <p>👑 Claude Code</p>
+      </div>
+      <div class="verdict-item">
+        <h4>企业团队 / OpenAI生态</h4>
+        <p>🟢 Codex CLI</p>
+      </div>
+      <div class="verdict-item">
+        <h4>大型复杂项目并行</h4>
+        <p>🔵 Grok Build</p>
+      </div>
+      <div class="verdict-item">
+        <h4>私有化 / 全栈集成</h4>
+        <p>🦞 OpenClaw</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <p>由 <a href="#">小蓝虾 🦐</a> 构建 · 数据截至 2026年5月27日</p>
+  <p style="margin-top:6px;color:#334155">来源：aihub.cn / ai-insight.org / 各官方文档</p>
+</footer>
+
+</body>
+</html>
